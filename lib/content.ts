@@ -59,7 +59,7 @@ export type Project = {
   summary: string;
   points: string[];
   stack: string[];
-  image?: { src: string; w: number; h: number; cropTop?: number; alt: string };
+  image?: { src: string; w: number; h: number; cropTop?: number; cropRight?: number; alt: string };
   preview?: { url: string; type: "game" | "site" };
   links: { label: string; href: string }[];
 };
@@ -87,11 +87,11 @@ export const featured: Project = {
     w: 1877,
     h: 1042,
     cropTop: 74,
+    cropRight: 16,
     alt: "SignSpeak-SafeCheck landing page for the Philippine School for the Deaf",
   },
   links: [
     { label: "Visit live site", href: "https://signspeak-safecheck.app" },
-    { label: "Android app", href: "https://github.com/Jaybaited/safecheck-signspeak-app" },
   ],
 };
 

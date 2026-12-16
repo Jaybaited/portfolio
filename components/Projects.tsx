@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { archive, featured, projects, type Project } from "@/lib/content";
 import { Reveal } from "./Reveal";
 import { Shot } from "./Shot";
+import { AppPreview, PhoneCover } from "./AppPreview";
 
 function Status({ status }: { status: Project["status"] }) {
   return (
@@ -33,31 +34,56 @@ function ExtLink({ href, label, solid = false }: { href: string; label: string; 
 
 function Featured() {
   const p = featured;
+  const phone = useRef<HTMLButtonElement>(null);
+  const [showApp, setShowApp] = useState(false);
   return (
-    <article className="grid grid-cols-1 items-start gap-8 border-y border-line py-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
+    <article className="group/featured grid grid-cols-1 items-start gap-8 border-y border-line py-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
       <div>
-        <a
-          href={p.links[0].href}
-          target="_blank"
-          rel="noreferrer"
-          data-cursor="Visit"
-          className="block overflow-hidden rounded-[18px] border border-line bg-ink"
-        >
-          <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-3" aria-hidden>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#ff6a3d]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#b4a7ff]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#8fd3a6]" />
-            <span className="ml-3 min-w-0 truncate font-mono text-[10px] text-white/40">{new URL(p.links[0].href).hostname}</span>
-          </div>
-          {p.image && (
-            <Shot image={p.image} sizes="(min-width: 1024px) 60vw, 100vw" />
-          )}
-        </a>
-        <Reveal delay={300} className="mt-8 flex flex-wrap gap-3">
-          {p.links.map((l, i) => (
-            <ExtLink key={l.href} href={l.href} label={l.label} solid={i === 0} />
-          ))}
+        <div className="relative">
+          <a
+            href={p.links[0].href}
+            target="_blank"
+            rel="noreferrer"
+            data-cursor="Visit"
+            className="block overflow-hidden rounded-[18px] border border-line bg-ink"
+          >
+            <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-3" aria-hidden>
+              <span className="h-2.5 w-2.5 rounded-full bg-[#ff6a3d]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#b4a7ff]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#8fd3a6]" />
+              <span className="ml-3 min-w-0 truncate font-mono text-[10px] text-white/40">{new URL(p.links[0].href).hostname}</span>
+            </div>
+            {p.image && (
+              <Shot image={p.image} sizes="(min-width: 1024px) 60vw, 100vw" />
+            )}
+          </a>
+          <button
+            type="button"
+            ref={phone}
+            aria-label="Preview SignSpeak-SafeCheck on Android"
+            aria-haspopup="dialog"
+            onClick={() => setShowApp(true)}
+            data-cursor="Preview"
+            className="absolute right-[5%] bottom-[-3%] w-[21%] rounded-[15%/7%] group-has-[dialog[open]]/featured:opacity-0"
+          >
+            <PhoneCover />
+          </button>
+        </div>
+        <Reveal delay={300} className="mt-8 flex flex-wrap gap-3 max-sm:gap-2 max-sm:[&>*]:px-3 max-sm:[&>*]:text-[10px] max-sm:[&>*]:tracking-widest">
+          <ExtLink {...p.links[0]} solid />
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setShowApp(true)}
+            className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors hover:border-fg"
+          >
+            <svg aria-hidden width="14" height="18" viewBox="0 0 14 18" fill="none" stroke="currentColor" strokeWidth="1.4">
+              <rect x="1.5" y="1" width="11" height="16" rx="2.5" /><path d="M5.5 14.5h3" />
+            </svg>
+            Preview app
+          </button>
         </Reveal>
+        {showApp && <AppPreview origin={phone} onClose={() => setShowApp(false)} />}
         {p.research && (
           <Reveal delay={340}>
             <p className="mt-8 border-l border-line pl-4 text-[13px] italic leading-relaxed text-muted">
