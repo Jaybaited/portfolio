@@ -59,17 +59,10 @@ export function About({ hasResume }: { hasResume: boolean }) {
             </Reveal>
 
             {hasResume && (
-              <Reveal delay={280} className="mt-8 flex flex-wrap items-center gap-3">
+              <Reveal delay={280} className="mt-8">
                 <Link href="/resume" prefetch={false} className="inline-flex items-center gap-3 rounded-full bg-fg px-6 py-4 text-sm font-medium text-bg transition-colors hover:bg-accent hover:text-ink">
                   View résumé <span aria-hidden>→</span>
                 </Link>
-                <a
-                  href="/resume.pdf"
-                  download="Ciejay-Fortu-Resume.pdf"
-                  className="inline-flex items-center gap-3 rounded-full border border-line px-6 py-4 text-sm font-medium transition-colors hover:border-fg"
-                >
-                  Download PDF <span aria-hidden>↓</span>
-                </a>
               </Reveal>
             )}
           </div>

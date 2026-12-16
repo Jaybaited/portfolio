@@ -4,88 +4,121 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark";
 
-// Each pixel has an arrival time. Warped ridges let narrow tendrils outrun the main wave.
-function inkWave(origin: DOMRect, dark: boolean, apply: () => void, finish: () => void) {
-  const canvas = document.createElement("canvas");
-  const scale = Math.min(1, 960 / Math.max(innerWidth, innerHeight));
-  const width = canvas.width = Math.ceil(innerWidth * scale);
-  const height = canvas.height = Math.ceil(innerHeight * scale);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    apply();
-    return;
-  }
-  const cx = (origin.left + origin.width / 2) * scale;
-  const cy = (origin.top + origin.height / 2) * scale;
-  const radius = Math.hypot(Math.max(cx, width - cx), Math.max(cy, height - cy));
-  const travel = new Float32Array(width * height);
-  const pixels = ctx.createImageData(width, height);
-  let last = 0;
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const dx = (x - cx) / radius;
-      const dy = (y - cy) / radius;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      const ripple = Math.sin(dx * 31 + Math.cos(dy * 26)) + Math.sin(dy * 46 + dx * 18);
-      const angle = Math.atan2(dy, dx) + 0.055 * ripple + 0.105 * Math.sin(distance * 15);
-      const branch = 1 - Math.abs(Math.sin(11 * angle + Math.cos(5 * angle)));
-      const fork = 1 - Math.abs(Math.sin(22 * angle + 5 * distance + 0.3 * ripple));
-      const lead = 0.24 * branch ** 4 + 0.095 * fork ** 3 + 0.025 * ripple;
-      const time = distance - Math.min(distance * 0.7, lead);
-      travel[y * width + x] = time;
-      last = Math.max(last, time);
+// Trace a branching edge around the toggle. Matching points let the browser
+// interpolate the whole wave without repainting a canvas on every frame.
+function inkWave(origin: DOMRect) {
+  const cx = origin.left + origin.width / 2;
+  const cy = origin.top + origin.height / 2;
+  const radius = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+
+  // Bend the fingers along fixed curves so their tips advance without sliding sideways.
+  const count = 280;
+  const rays = Array.from({ length: count }, (_, i) => {
+    const angle = (i / count) * Math.PI * 2;
+    const branch = Math.cos(10 * angle + Math.sin(5 * angle)) ** 10;
+    const fork = Math.cos(17 * angle + Math.cos(7 * angle)) ** 10;
+    return { angle, lead: 0.23 * branch + 0.11 * fork + 0.035 * Math.sin(angle * 19) };
+  });
+
+  return Array.from({ length: 25 }, (_, step) => {
+    const progress = step / 24;
+    const spread = Math.sin(Math.PI * progress);
+    const points = rays.map(({ angle, lead }) => {
+      const distance = progress * 1.09 + spread * lead;
+      const twist = angle + 0.095 * Math.sin(distance * 12);
+      const x = distance * Math.cos(twist);
+      const y = distance * Math.sin(twist) + 0.035 * Math.sin(x * 25);
+      return {
+        x: cx + radius * (x + 0.035 * Math.sin(y * 22)),
+        y: cy + radius * y,
+      };
+    });
+
+    // Join adjacent midpoints with tangent curves, including the closing seam.
+    const midpoints = points.map(({ x, y }, i) => {
+      const next = points[(i + 1) % count];
+      return `${((x + next.x) / 2).toFixed(1)} ${((y + next.y) / 2).toFixed(1)}`;
+    });
+    const curves = points.map(({ x, y }, i) => `Q${x.toFixed(1)} ${y.toFixed(1)} ${midpoints[i]}`);
+    return { clipPath: `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z M${midpoints[count - 1]}${curves.join("")}Z")` };
+  });
+}
+
+// A browser view transition freezes the old scroll position. Keep the old
+// colors on an inert copy that scrolls with the live page instead.
+function previousTheme() {
+  const layer = document.createElement("div");
+  layer.className = "theme-copy";
+  layer.dataset.theme = document.documentElement.dataset.theme;
+  layer.inert = true;
+  layer.setAttribute("aria-hidden", "true");
+  const content = document.createElement("div");
+  layer.append(content);
+
+  const copies = new Map<Element, Element>();
+  const observer = new MutationObserver((changes) => {
+    for (const { target, attributeName } of changes) {
+      const source = target as Element;
+      const copy = copies.get(source);
+      if (!copy || !attributeName) continue;
+      const value = source.getAttribute(attributeName);
+      if (value === null) copy.removeAttribute(attributeName);
+      else copy.setAttribute(attributeName, value);
     }
+  });
+
+  for (const section of document.querySelectorAll("body > :is(header, main, footer)")) {
+    const copy = section.cloneNode(true) as HTMLElement;
+    const children = copy.querySelectorAll("*");
+    copies.set(section, copy);
+    section.querySelectorAll("*").forEach((source, i) => {
+      const child = children[i];
+      copies.set(source, child);
+      if (child.id) child.removeAttribute("id");
+      if (source instanceof HTMLCanvasElement && !source.closest("[data-ready]")) {
+        (child as HTMLCanvasElement).getContext("2d")?.drawImage(source, 0, 0);
+      }
+    });
+    copy.removeAttribute("id");
+    (section.matches("header") ? layer : content).append(copy);
+    observer.observe(section, {
+      subtree: true,
+      attributeFilter: ["class", "style", "d", "data-ready"],
+    });
   }
 
-  canvas.setAttribute("aria-hidden", "true");
-  canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:99;pointer-events:none";
-  document.body.append(canvas);
-  const start = performance.now();
-  let frame = 0;
-  let switched = false;
-  const paint = (now: number) => {
-    const elapsed = now - start;
-    // Change the palette while the wave is still moving through the center.
-    if (!switched && elapsed >= 1120) {
-      switched = true;
-      apply();
-    }
-    const front = (last + 0.05) * (elapsed / 1950);
-    const fade = Math.min(1, Math.max(0, (1950 - elapsed) / 420));
-    const data = pixels.data;
-    for (let i = 0; i < travel.length; i++) {
-      const depth = front - travel[i];
-      if (depth <= 0) continue;
-      const j = i * 4;
-      // The tint trails off behind the leading edge, leaving the page readable.
-      const rim = Math.max(0, 1 - Math.abs(depth - 0.006) * 165);
-      const trail = Math.max(0, 1 - depth / 0.56);
-      const shade = dark !== switched ? 10 + rim * 90 : 246 - rim * 86;
-      data[j] = shade;
-      data[j + 1] = shade;
-      data[j + 2] = dark ? shade + 2 : shade - 5;
-      data[j + 3] = Math.min(depth * 58000, 68 * trail + 50 * rim) * fade;
-    }
-    ctx.putImageData(pixels, 0, 0);
-    if (elapsed < 1950) frame = requestAnimationFrame(paint);
-    else {
-      canvas.remove();
-      finish();
-    }
-  };
-  frame = requestAnimationFrame(paint);
-  return () => {
-    cancelAnimationFrame(frame);
-    canvas.remove();
+  const running = document.getAnimations();
+  document.body.append(layer);
+  const scroll = () => { content.style.transform = `translateY(${-window.scrollY}px)`; };
+  scroll();
+  if (!content.getAnimations().length) {
+    window.addEventListener("scroll", scroll, { passive: true });
+  }
+
+  // Match any in-progress section reveals, header resize and marquee motion.
+  for (const animation of running) {
+    const effect = animation.effect;
+    if (!(effect instanceof KeyframeEffect) || !effect.target) continue;
+    const copy = copies.get(effect.target);
+    if (!copy) continue;
+    const twin = animation instanceof CSSTransition
+      ? copy.animate(effect.getKeyframes(), { ...effect.getTiming(), fill: "backwards" })
+      : copy.getAnimations()[0];
+    if (twin) twin.currentTime = animation.currentTime;
+  }
+  return {
+    layer,
+    remove() {
+      observer.disconnect();
+      window.removeEventListener("scroll", scroll);
+      layer.remove();
+    },
   };
 }
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
-  const stopWave = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => () => {
-    stopWave.current?.();
-    stopWave.current = undefined;
-  }, []);
+  const wave = useRef<Animation | null>(null);
+  useEffect(() => () => wave.current?.cancel(), []);
 
   const theme = useSyncExternalStore(
     (cb) => {
@@ -97,19 +130,33 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   );
 
   const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (stopWave.current) return;
-    const next: Theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    const apply = () => {
-      document.documentElement.dataset.theme = next;
-      try {
-        localStorage.setItem("theme", next);
-      } catch {}
-      window.dispatchEvent(new Event("themechange"));
-    };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
-    stopWave.current = inkWave(e.currentTarget.getBoundingClientRect(), next === "dark", apply, () => {
-      stopWave.current = undefined;
-    });
+    if (wave.current) return;
+    const root = document.documentElement;
+    const next: Theme = root.dataset.theme === "dark" ? "light" : "dark";
+    if (
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      CSS.supports("clip-path", 'path(evenodd, "M0 0H1V1Z")')
+    ) {
+      const frames = inkWave(e.currentTarget.getBoundingClientRect());
+      const copy = previousTheme();
+      const animation = copy.layer.animate(frames, {
+        duration: 1950,
+        easing: "cubic-bezier(.34, .12, .65, .96)",
+        fill: "forwards",
+      });
+      wave.current = animation;
+      const finish = () => {
+        copy.remove();
+        wave.current = null;
+      };
+      animation.finished.then(finish, finish);
+    }
+
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+    window.dispatchEvent(new Event("themechange"));
   };
 
   const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";

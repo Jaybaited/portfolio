@@ -223,7 +223,11 @@ export function SkillsKeyboard() {
                     }}
                     onLostPointerCapture={() => release(i)}
                     onFocus={select}
-                    onClick={select}
+                    onClick={(event) => {
+                      // A pointer click shouldn't leave a focus ring when typing resumes.
+                      if (event.detail > 0) event.currentTarget.blur();
+                      select();
+                    }}
                     onKeyDown={(event) => {
                       if (!event.repeat && (event.key === "Enter" || event.key === " ")) press(i);
                     }}

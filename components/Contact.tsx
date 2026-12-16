@@ -81,10 +81,7 @@ export function Contact({ hasResume }: { hasResume: boolean }) {
           <div>
             <p className="text-muted">Résumé</p>
             {hasResume ? (
-              <div className="mt-3 flex flex-col items-start gap-3">
-                <Link href="/resume" prefetch={false} className="u-link pb-0.5">View résumé →</Link>
-                <a href="/resume.pdf" download="Ciejay-Fortu-Resume.pdf" className="u-link pb-0.5">Download PDF ↓</a>
-              </div>
+              <Link href="/resume" prefetch={false} className="u-link mt-3 inline-block pb-0.5">View résumé →</Link>
             ) : (
               <a href="#about" className="u-link mt-3 inline-block pb-0.5">
                 See profile &amp; résumé ↑

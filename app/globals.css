@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 /* Warm paper and ink, with a tinted surface for alternating sections. */
-:root {
+:root,
+.theme-copy {
   --ink: #0d0d0c;
   --paper: #f3f1ec;
   --surface: var(--paper);
@@ -16,7 +17,8 @@
   --soft: #8e7cf0;     /* lavender, used sparingly */
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+.theme-copy[data-theme="dark"] {
   --surface: var(--ink);
   --bg: var(--surface);
   --fg: var(--paper);
@@ -59,6 +61,28 @@ html {
 }
 html[data-theme="dark"] {
   color-scheme: dark;
+}
+
+.theme-copy {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  overflow: clip;
+  contain: strict;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+@supports (animation-timeline: scroll(root)) {
+  .theme-copy > div {
+    animation: follow-page 1ms linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes follow-page {
+    from { transform: translateY(0); }
+    to { transform: translateY(calc(100dvh - 100%)); }
+  }
 }
 
 body {

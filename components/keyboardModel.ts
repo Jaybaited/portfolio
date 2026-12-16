@@ -120,6 +120,15 @@ export function createKeyboard(canvas: HTMLCanvasElement, controls: HTMLElement,
       if (Math.abs(target - group.position.z) > 0.001) moving = true;
     }
     renderer.render(scene, camera);
+    // WebGL clears the drawing buffer after the frame is presented.
+    const copy = document.querySelector<HTMLCanvasElement>(".theme-copy [data-ready] canvas");
+    if (copy) {
+      if (copy.width !== canvas.width) copy.width = canvas.width;
+      if (copy.height !== canvas.height) copy.height = canvas.height;
+      const ctx = copy.getContext("2d");
+      ctx?.clearRect(0, 0, copy.width, copy.height);
+      ctx?.drawImage(canvas, 0, 0);
+    }
 
     // Project the real HTML buttons onto the keys so touch, focus and clicks all line up.
     const m = body.matrixWorld.elements;
@@ -152,6 +161,7 @@ export function createKeyboard(canvas: HTMLCanvasElement, controls: HTMLElement,
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  window.addEventListener("themechange", invalidate);
   resize();
 
   return {
@@ -185,6 +195,7 @@ export function createKeyboard(canvas: HTMLCanvasElement, controls: HTMLElement,
     },
     dispose() {
       observer.disconnect();
+      window.removeEventListener("themechange", invalidate);
       cancelAnimationFrame(frame);
       body.traverse((mesh) => {
         if (!(mesh instanceof Mesh)) return;

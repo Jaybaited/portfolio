@@ -26,8 +26,8 @@ Edit the bio, projects, skills, timeline and typing challenge in `lib/content.ts
 - The certificate gallery groups AWS courses separately. Enlarge a preview and use the left and right arrows to browse.
 - A typing challenge: the exact 25 words of my Monkeytype personal best. The ghost caret replays that run keystroke for keystroke (timing read from the screen recording at 60 fps, stored in `typingRecord.replay`).
 - Mechanical key sounds start on a keypress. Use the Sound button in Skills to mute them.
-- View the tiltable résumé at `/resume` or read the selectable text at `/resume/web`. Both offer the original PDF.
-- Light and dark mode follow the system theme until you pick one. A translucent wave marks the change.
+- Tilt the résumé at `/resume`, zoom with the buttons, mouse wheel or pinch, and drag to pan. Select the percentage to reset. The viewer also offers selectable text at `/resume/web` and a PDF download in either mode.
+- Light and dark mode follow the system theme until you pick one. A branching wave reveals the new theme.
 - Respects "reduce motion".
 
 ## Deploy

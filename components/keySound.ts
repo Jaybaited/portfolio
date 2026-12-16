@@ -1,40 +1,47 @@
-// A switch click, followed by the keycap bottoming out and the plate ringing briefly.
 export function createKeySound() {
   const context = new AudioContext();
   const rate = context.sampleRate;
-  const buffer = context.createBuffer(1, Math.floor(rate * 0.115), rate);
-  const samples = buffer.getChannelData(0);
-  const ring = (t: number, hz: number, decay: number) =>
-    Math.sin(2 * Math.PI * hz * t) * Math.exp(-t / decay);
+  const sounds = Array.from({ length: 4 }, () => {
+    const buffer = context.createBuffer(1, Math.ceil(rate * 0.09), rate);
+    const samples = buffer.getChannelData(0);
 
-  let noise = 0, body = 0;
-  for (let i = 0; i < samples.length; i++) {
-    const t = i / rate;
-    const white = Math.random() * 2 - 1;
-    noise = 0.65 * noise + 0.35 * white;
-    body = 0.89 * body + 0.11 * white;
-    samples[i] = (0.19 * white + 0.04 * ring(t, 3950, 0.002)) * Math.exp(-t / 0.002);
-    const impact = t - 0.007;
-    if (impact > 0) {
-      samples[i] += (0.41 * noise + 0.24 * body) * Math.exp(-impact / 0.007)
-        + 0.105 * ring(impact, 270, 0.012)
-        + 0.06 * ring(impact, 780, 0.008)
-        + 0.05 * ring(impact, 2260, 0.004)
-        + 0.009 * ring(impact, 1530, 0.022);
+    // Excite each contact with a brief impulse and a little switch noise.
+    function contact(startMs: number, hz: number, decayMs: number, level: number) {
+      const offset = Math.round(startMs * rate / 1000);
+      const angle = 2 * Math.PI * hz / rate;
+      const damping = Math.exp(-angle / 4);
+      const feedback = 2 * damping * Math.cos(angle);
+      let previous = 0, current = 0;
+      for (let i = offset; i < samples.length; i++) {
+        const noise = i === offset ? 1 : (Math.random() - 0.5) * 0.5;
+        const next = noise + feedback * current - damping * damping * previous;
+        samples[i] += level * (next - previous) * Math.exp(-1000 * (i - offset) / (rate * decayMs));
+        previous = current;
+        current = next;
+      }
     }
-    const rebound = t - 0.054;
-    if (rebound > 0) {
-      samples[i] += (0.25 * noise + 0.06 * white) * Math.exp(-rebound / 0.005)
-        + 0.045 * ring(rebound, 560, 0.006) + 0.025 * ring(rebound, 2640, 0.007);
-    }
-  }
+
+    // Tactile snap, cushioned bottom-out, then a lighter return.
+    const bottom = 5 + Math.random() * 2;
+    const release = 42 + Math.random() * 12;
+    contact(0, 3350, 2, 0.105);
+    contact(1.4, 1750, 2, -0.09);
+    contact(bottom, 1080, 4, 0.115);
+    contact(bottom + 0.3, 385, 11, 0.13);
+    contact(release, 2450, 2, 0.055);
+    contact(release + 2, 780, 5, 0.06);
+
+    const peak = samples.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+    for (let i = 0; i < samples.length; i++) samples[i] *= 0.35 / peak;
+    return buffer;
+  });
 
   return {
     play() {
       if (context.state === "suspended") void context.resume().catch(() => {});
       const hit = context.createBufferSource();
-      hit.buffer = buffer;
-      hit.playbackRate.value = 0.93 + Math.random() * 0.14;
+      hit.buffer = sounds[Math.floor(Math.random() * sounds.length)];
+      hit.playbackRate.value = 0.96 + Math.random() * 0.08;
       hit.connect(context.destination);
       hit.start();
     },
