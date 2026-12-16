@@ -6,12 +6,10 @@ export function Shot({
   image,
   sizes,
   className = "",
-  color = false,
 }: {
   image: NonNullable<Project["image"]>;
   sizes: string;
   className?: string;
-  color?: boolean;
 }) {
   const crop = image.cropTop ?? 0;
   const visibleH = image.h - crop;
@@ -23,9 +21,7 @@ export function Shot({
         width={image.w}
         height={image.h}
         sizes={sizes}
-        className={`absolute left-0 w-full max-w-none transition-[filter,transform] duration-700 ease-out ${
-          color ? "" : "saturate-[0.85] group-hover:saturate-100"
-        }`}
+        className="absolute left-0 w-full max-w-none transition-transform duration-500 ease-out group-hover:scale-[1.02]"
         style={{ top: `-${(crop / visibleH) * 100}%`, height: "auto" }}
       />
     </div>

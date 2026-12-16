@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { profile } from "@/lib/content";
 import { Magnetic } from "./Magnetic";
@@ -48,9 +49,9 @@ export function Contact({ hasResume }: { hasResume: boolean }) {
               type="button"
               onClick={copy}
               data-cursor={copied ? "Copied" : "Copy"}
-              className="group inline-flex items-center gap-4 rounded-full bg-fg py-5 pl-8 pr-6 text-bg transition-colors hover:bg-accent hover:text-ink"
+              className="group inline-flex items-center gap-2 rounded-full bg-fg p-4 sm:gap-4 sm:py-5 sm:pl-8 sm:pr-6 text-bg transition-colors hover:bg-accent hover:text-ink"
             >
-              <span className="text-lg font-medium tracking-tight md:text-2xl">{profile.email}</span>
+              <span className="text-sm font-medium tracking-tight sm:text-lg md:text-2xl">{profile.email}</span>
               <span className="rounded-full border border-current/30 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em]">
                 {copied ? "Copied ✓" : "Copy"}
               </span>
@@ -80,9 +81,10 @@ export function Contact({ hasResume }: { hasResume: boolean }) {
           <div>
             <p className="text-muted">Résumé</p>
             {hasResume ? (
-              <a href="/resume.pdf" download="Ciejay-Fortu-Resume.pdf" className="u-link mt-3 inline-block pb-0.5">
-                Download PDF ↓
-              </a>
+              <div className="mt-3 flex flex-col items-start gap-3">
+                <Link href="/resume" prefetch={false} className="u-link pb-0.5">View résumé →</Link>
+                <a href="/resume.pdf" download="Ciejay-Fortu-Resume.pdf" className="u-link pb-0.5">Download PDF ↓</a>
+              </div>
             ) : (
               <a href="#about" className="u-link mt-3 inline-block pb-0.5">
                 See profile &amp; résumé ↑
@@ -100,8 +102,7 @@ export function Contact({ hasResume }: { hasResume: boolean }) {
         <p className="border-t border-line py-6 text-xs leading-relaxed text-muted">
           <span className="font-mono uppercase tracking-[0.16em]">Credits · </span>
           Photos, project screenshots and certificates are my own. Company facts in the HTE evaluation come from the sources linked under
-          each company. Fonts: Geist and Instrument Serif (Google Fonts, SIL Open Font License). The Claude-style figure on my ID card is a
-          drawn homage to Anthropic&apos;s Claude, not its official logo. Built with Next.js and deployed on Vercel.
+          each company. I used Geist and Instrument Serif from Google Fonts (SIL Open Font License). Built with Next.js and deployed on Vercel.
         </p>
       </div>
 

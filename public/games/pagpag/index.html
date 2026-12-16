@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pagpag: The Hunger Games</title>
+    <style>
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        height: 100dvh;
+        background: #101012;
+        color: #fff;
+        font: 16px system-ui, sans-serif;
+      }
+      canvas { width: 100vw; height: 100dvh; display: block; }
+      aside, output { position: absolute; text-align: center; padding: 1rem; }
+      aside { display: none; }
+      progress { display: block; width: min(70vw, 22rem); margin: 1rem auto; accent-color: #ff8054; }
+      @media (orientation: portrait) {
+        canvas { height: 65vw; }
+        aside { display: block; top: 5vh; }
+      }
+    </style>
+  </head>
+  <body>
+    <aside>Rotate your device to landscape for larger controls.</aside>
+    <canvas id="unity-canvas" aria-label="Pagpag: The Hunger Games" tabindex="0"></canvas>
+    <output>Loading Pagpag…<progress max="1" aria-label="Loading game"></progress></output>
+    <script src="Build/WebGL.loader.js"></script>
+    <script>
+      const status = document.querySelector("output");
+      const progress = document.querySelector("progress");
+      const canvas = document.querySelector("canvas");
+      async function start() {
+        try {
+          await createUnityInstance(canvas, {
+            dataUrl: "Build/WebGL.data.unityweb",
+            frameworkUrl: "Build/WebGL.framework.js.unityweb",
+            codeUrl: "Build/WebGL.wasm.unityweb",
+            streamingAssetsUrl: "StreamingAssets",
+            companyName: "DefaultCompany",
+            productName: "PagpagTheHungerGames",
+            productVersion: "1.0",
+            devicePixelRatio: Math.min(window.devicePixelRatio, 2),
+          }, (value) => { progress.value = value; });
+          status.remove();
+        } catch (error) {
+          console.error(error);
+          status.textContent = "Pagpag couldn’t start. Try a browser with WebGL 2 enabled. ";
+          const retry = document.createElement("button");
+          retry.textContent = "Try again";
+          retry.onclick = () => location.reload();
+          status.append(retry);
+        }
+      }
+      start();
+    </script>
+  </body>
+</html>

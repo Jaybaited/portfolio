@@ -17,7 +17,6 @@ import { SoftSkills } from "@/components/SoftSkills";
 import { TypingGame } from "@/components/TypingGame";
 
 export default function Home() {
-  // Drop a resume.pdf into /public and the download link appears by itself.
   const hasResume = existsSync(path.join(process.cwd(), "public", "resume.pdf"));
   return (
     <>

@@ -1,6 +1,6 @@
 # Ciejay Fortu: Portfolio
 
-Personal portfolio built with Next.js 16, React 19 and Tailwind CSS 4. No other runtime packages.
+Personal portfolio built with Next.js 16, React 19, Tailwind CSS 4 and Three.js.
 
 ## Run it
 
@@ -13,18 +13,21 @@ Open http://localhost:3000.
 
 ## Edit content
 
-Everything you see (bio, projects, skills, timeline, typing challenge) is in `lib/content.ts`.
+Edit the bio, projects, skills, timeline and typing challenge in `lib/content.ts`. The certificate collections are in `lib/internship.ts`, with images in `public/certs/`.
 
-- **Résumé download:** put a file named `resume.pdf` in `public/`. The download link appears on its own.
+- **Résumé.** The original download is `public/resume.pdf`. When replacing it, also render the page into `public/resume.webp` for the 3D preview and update the matching HTML in `app/resume/web/page.tsx`. The current PDF is a single A4 image.
 - **Project screenshots:** go in `public/projects/`. `cropTop` (in pixels) hides a browser bar at the top of a screenshot.
 - **Colours:** the theme tokens are at the top of `app/globals.css` (`--accent`, `--good`, `--bad` and `--soft`, for both themes).
 
 ## What's on the page
 
-- A hanging ID card: drag it, let go, and it swings back. Click it to flip it. Hover the photo for android mode.
-- A 3D keyboard of skills, coloured by group: hover or tap a key, or pick a group to light it up.
+- A hanging ID card: drag it, let go, and it swings back. Click it to flip it.
+- A Three.js keyboard slides into Skills as you scroll. Tap a key, press its printed shortcut (`123456`, `QWERTY`, `ASDFGH`, `ZXCVBN`) or choose a group to highlight it. Browsers without WebGL 2 get an interactive button grid.
+- The certificate gallery groups AWS courses separately. Enlarge a preview and use the left and right arrows to browse.
 - A typing challenge: the exact 25 words of my Monkeytype personal best. The ghost caret replays that run keystroke for keystroke (timing read from the screen recording at 60 fps, stored in `typingRecord.replay`).
-- Light and dark mode. It follows the system theme until you pick one.
+- Mechanical key sounds start on a keypress. Use the Sound button in Skills to mute them.
+- View the tiltable résumé at `/resume` or read the selectable text at `/resume/web`. Both offer the original PDF.
+- Light and dark mode follow the system theme until you pick one. A translucent wave marks the change.
 - Respects "reduce motion".
 
 ## Deploy

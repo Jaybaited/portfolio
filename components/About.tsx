@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { profile, timeline } from "@/lib/content";
 import { careerObjective, immersionGoals, personalInfo } from "@/lib/internship";
 import { Reveal } from "./Reveal";
@@ -58,15 +59,16 @@ export function About({ hasResume }: { hasResume: boolean }) {
             </Reveal>
 
             {hasResume && (
-              <Reveal delay={280}>
+              <Reveal delay={280} className="mt-8 flex flex-wrap items-center gap-3">
+                <Link href="/resume" prefetch={false} className="inline-flex items-center gap-3 rounded-full bg-fg px-6 py-4 text-sm font-medium text-bg transition-colors hover:bg-accent hover:text-ink">
+                  View résumé <span aria-hidden>→</span>
+                </Link>
                 <a
                   href="/resume.pdf"
                   download="Ciejay-Fortu-Resume.pdf"
-                  data-cursor="Download"
-                  className="group mt-8 inline-flex items-center gap-3 rounded-full bg-fg px-7 py-4 font-mono text-xs uppercase tracking-[0.18em] text-bg transition-colors hover:bg-accent hover:text-ink"
+                  className="inline-flex items-center gap-3 rounded-full border border-line px-6 py-4 text-sm font-medium transition-colors hover:border-fg"
                 >
-                  Download résumé (PDF)
-                  <span className="transition-transform duration-300 group-hover:translate-y-0.5">↓</span>
+                  Download PDF <span aria-hidden>↓</span>
                 </a>
               </Reveal>
             )}

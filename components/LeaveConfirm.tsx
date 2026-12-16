@@ -20,7 +20,7 @@ export function LeaveConfirm() {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!a) return;
+      if (!a || a.closest("dialog") || a.origin === window.location.origin) return;
       const href = a.getAttribute("href") ?? "";
       const mail = href.startsWith("mailto:");
       const newTab = a.target === "_blank";

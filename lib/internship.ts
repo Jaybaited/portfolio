@@ -87,6 +87,39 @@ export const certificates: Certificate[] = [
   },
 ];
 
+export const awsCertificates: Certificate[] = [
+  {
+    title: "AWS Academy Graduate – Cloud Foundations",
+    issuer: "AWS Academy",
+    date: "December 15, 2026",
+    kind: "Course",
+    image: "/certs/aws/cloud-foundations.webp",
+    w: 1800,
+    h: 1391,
+    note: "20 hours of training",
+  },
+  ...[
+    ["api-gateway", "Introduction to Amazon API Gateway"],
+    ["cloudfront", "Introduction to Amazon CloudFront"],
+    ["dynamodb", "Introduction to Amazon DynamoDB"],
+    ["vpc", "Introduction to Amazon Virtual Private Cloud (VPC)"],
+    ["iam", "Introduction to AWS Identity and Access Management (IAM)"],
+    ["kms", "Introduction to AWS Key Management Service"],
+    ["lambda", "Introduction to AWS Lambda"],
+    ["audit", "Performing a Basic Audit of your AWS Environment"],
+    ["s3", "Introduction to Amazon Simple Storage Service (S3)", "November 9, 2026"],
+    ["ec2", "Introduction to Amazon EC2", "October 20, 2026"],
+  ].map(([slug, title, date = "December 15, 2026"]): Certificate => ({
+    title,
+    issuer: "AWS Training & Certification",
+    date,
+    kind: "Course",
+    image: `/certs/aws/${slug}.webp`,
+    w: 1800,
+    h: 1391,
+  })),
+];
+
 // ---- Company and HTE evaluation (Requirement 3) ------------------------------
 
 export const criteria = [

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 const WORDS = ["Full-stack", "Web", "Mobile", "Desktop", "Ciejay Fortu"];
-const DURATION = 1600; // ms for the counter to reach 100
+const DURATION = 900;
 
 /**
  * Intro screen on first open: a counter runs to 100 while words flick past,
@@ -22,7 +22,7 @@ export function Loader() {
       return () => cancelAnimationFrame(id);
     }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const total = reduced ? 300 : DURATION;
+    const total = reduced ? 1 : DURATION;
     document.documentElement.style.overflow = "hidden";
     const start = performance.now();
     let raf = 0;
@@ -36,8 +36,7 @@ export function Loader() {
       } else {
         t1 = window.setTimeout(() => {
           setLeaving(true);
-          window.dispatchEvent(new Event("introdone"));
-        }, reduced ? 0 : 250);
+        }, reduced ? 0 : 100);
         t2 = window.setTimeout(() => {
           setGone(true);
           document.documentElement.style.overflow = "";
@@ -45,7 +44,7 @@ export function Loader() {
           try {
             sessionStorage.setItem("intro", "1");
           } catch {}
-        }, reduced ? 200 : 1150);
+        }, reduced ? 0 : 600);
       }
     };
     raf = requestAnimationFrame(tick);
@@ -67,7 +66,7 @@ export function Loader() {
       className="loader fixed inset-0 z-[90] flex flex-col justify-between bg-[#0d0d0c] p-6 text-[#f3f1ec] md:p-10"
       style={{
         clipPath: leaving ? "inset(0 0 100% 0)" : "inset(0 0 0 0)",
-        transition: "clip-path 900ms cubic-bezier(0.8, 0, 0.2, 1)",
+        transition: "clip-path 500ms cubic-bezier(0.8, 0, 0.2, 1)",
       }}
     >
       <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.22em] text-white/50">

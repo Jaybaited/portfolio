@@ -6,7 +6,7 @@ export const profile = {
   lastName: "Fortu",
   role: "Full-Stack Developer",
   tagline:
-    "I build accessible systems, from Filipino Sign Language recognition to RFID school gates, across web, mobile and desktop.",
+    "I build web and mobile apps. My latest project helps students practice Filipino Sign Language and lets parents know when their children arrive at school.",
   location: "Muntinlupa City, Philippines",
   school: "BS Information Technology · STI College Alabang",
   email: "ciejayfortu29@gmail.com",
@@ -60,6 +60,7 @@ export type Project = {
   points: string[];
   stack: string[];
   image?: { src: string; w: number; h: number; cropTop?: number; alt: string };
+  preview?: { url: string; type: "game" | "site" };
   links: { label: string; href: string }[];
 };
 
@@ -73,7 +74,7 @@ export const featured: Project = {
   research:
     "SignSpeak-SafeCheck: A Cross-Platform Filipino Sign Language Recognition System and Integrated RFID-Based Student Gate Attendance and Safety Monitoring for the Philippine School for the Deaf",
   summary:
-    "One platform for a school for the deaf: students learn and practise Filipino Sign Language with a camera, while an RFID gate records every arrival and departure and keeps parents informed.",
+    "Students at the Philippine School for the Deaf can practice Filipino Sign Language with their camera. When they tap their ID at the school gate, their parents get an arrival or departure alert.",
   points: [
     "Filipino Sign Language recognition from the camera, served by a Python FastAPI service",
     "RFID gate kiosk that logs Time In / Time Out and alerts parents by push notification and SMS",
@@ -89,28 +90,12 @@ export const featured: Project = {
     alt: "SignSpeak-SafeCheck landing page for the Philippine School for the Deaf",
   },
   links: [
-    { label: "Visit live site", href: "https://safecheck-signspeak-sllf.vercel.app" },
+    { label: "Visit live site", href: "https://signspeak-safecheck.app" },
     { label: "Android app", href: "https://github.com/Jaybaited/safecheck-signspeak-app" },
   ],
 };
 
 export const projects: Project[] = [
-  {
-    slug: "pagpag",
-    title: "Pagpag: The Hunger Games",
-    kind: "Game · Game-development thesis",
-    role: "Programmer · UI/UX · Co-created the game concept",
-    status: "Prototype",
-    summary:
-      "A 2D survival game set in a Filipino slum. Survive 365 days, find a stable job and escape. Hardcore mode: one life, no second chances. Built to put real social issues in the Philippines in front of players.",
-    points: [
-      "Programmed core survival systems and the game's interface",
-      "Helped shape the concept around everyday life in the slums",
-    ],
-    stack: ["Game development", "UI/UX", "Team project"],
-    image: { src: "/projects/pagpag.webp", w: 1878, h: 970, alt: "Pagpag: The Hunger Games title screen over a map of a Filipino slum" },
-    links: [{ label: "Team repository", href: "https://github.com/barceeee/PagpagTheHungerGames" }],
-  },
   {
     slug: "e-borrow",
     title: "E-Borrow",
@@ -120,13 +105,63 @@ export const projects: Project[] = [
     status: "Prototype",
     research: "E-Borrow: A Web-Based Barangay Alabang Equipment Lending System",
     summary:
-      "An equipment lending system for Barangay Alabang, so residents can borrow tables, chairs and sound systems online instead of in line.",
+      "Residents of Barangay Alabang can browse tables, chairs and sound systems and request equipment for community events.",
     points: [
       "Designed the interface and built the responsive front end",
       "Prepared the presentation materials used to pitch the system",
     ],
     stack: ["TypeScript", "React", "Tailwind CSS", "UI/UX"],
-    image: { src: "/projects/eborrow.webp", w: 968, h: 543, cropTop: 38, alt: "E-Borrow System for Barangay Alabang home page" },
+    preview: { type: "site", url: "https://eborrow-alabang.vercel.app" },
+    image: { src: "/projects/eborrow-alabang.webp", w: 1440, h: 900, alt: "E-Borrow System for Barangay Alabang home page" },
+    links: [],
+  },
+  {
+    slug: "ald-concrete",
+    title: "ALD Concrete Products",
+    kind: "Website · Product catalog",
+    role: "UI/UX · Front-end developer and designer",
+    status: "Live",
+    research: "Web-Based Product Catalog and Customer Inquiry Management System for ALD Concrete Products",
+    summary:
+      "Customers can inspect concrete products in 3D, estimate quantities for a job and put together a quote request.",
+    points: ["Designed and built the responsive website", "Product catalog and customer inquiry flow"],
+    stack: ["Next.js", "React", "Three.js", "Tailwind CSS"],
+    preview: { type: "site", url: "https://ald-concrete-products-eta.vercel.app" },
+    image: { src: "/projects/ald-catalog.webp", w: 1440, h: 900, alt: "ALD Concrete Products catalog home page" },
+    links: [],
+  },
+  {
+    slug: "pagpag",
+    title: "Pagpag: The Hunger Games",
+    kind: "Game · Game-development thesis",
+    role: "Programmer · UI/UX · Co-created the game concept",
+    status: "Prototype",
+    summary:
+      "Keep your family alive for 365 days in Tondo. Each day you have to decide how much time to spend earning money, finding food and caring for the people at home.",
+    points: [
+      "Programmed core survival systems and the game's interface",
+      "Helped shape the concept around everyday life in the slums",
+    ],
+    stack: ["Unity", "C#", "UI/UX"],
+    preview: { type: "game", url: "/games/pagpag/index.html" },
+    image: { src: "/projects/pagpag.webp", w: 1878, h: 970, alt: "Pagpag: The Hunger Games title screen over a map of a Filipino slum" },
+    links: [{ label: "Team repository", href: "https://github.com/barceeee/PagpagTheHungerGames" }],
+  },
+  {
+    slug: "fly-to-space",
+    title: "Fly to Space to Steal an Egg",
+    kind: "Game · Roblox",
+    role: "Game developer",
+    status: "In development",
+    summary:
+      "Time your launch, crack an egg on a distant planet and bring the hatchling home. Try a short browser version of the Roblox expedition.",
+    points: [
+      "Four destinations, from the Moon to Shattered Crystal Moon",
+      "In Roblox, creatures earn cash at your base so you can upgrade your gear.",
+    ],
+    stack: ["Roblox", "Luau", "Rojo"],
+    preview: { type: "game", url: "/games/space" },
+    image: { src: "/projects/space.webp", w: 1440, h: 900, alt: "Rocket flying past a ringed planet in the browser demo" },
     links: [],
   },
   {
@@ -142,20 +177,6 @@ export const projects: Project[] = [
     stack: ["Figma", "Wireframing", "Documentation"],
     image: { src: "/projects/clinic.webp", w: 1280, h: 690, cropTop: 80, alt: "Sign-in screen wireframe for the Alabang Medical Clinic system" },
     links: [],
-  },
-  {
-    slug: "ald-concrete",
-    title: "ALD Concrete Products",
-    kind: "Website · Proposal prototype",
-    role: "UI/UX · Front-end developer and designer",
-    status: "Proposal",
-    research: "Web-Based Product Catalog and Customer Inquiry Management System for ALD Concrete Products",
-    summary:
-      "A product catalog and inquiry system proposed for a concrete supplier with over 20 years in business. The proposal did not continue; this prototype of the website is what we built.",
-    points: ["Designed and built the prototype website", "Product catalog and contact flow"],
-    stack: ["React", "Tailwind CSS", "Vercel", "UI/UX"],
-    image: { src: "/projects/ald.webp", w: 1874, h: 1041, cropTop: 74, alt: "ALD Concrete Products prototype home page" },
-    links: [{ label: "View prototype", href: "https://ald-concrete-products.vercel.app" }],
   },
   {
     slug: "pisonet",
@@ -214,6 +235,7 @@ export const skills: Skill[] = [
 ];
 
 export const timeline = [
+  { year: "2026", title: "Cloud Foundations", place: "AWS Academy · 20 hours of training", kind: "Certificate" },
   { year: "2026", title: "1st Runner-up, CODEFEST: Android app development", place: "Tagisan ng Talino at Sining · STI College Alabang", kind: "Award" },
   { year: "2025 – 2026", title: "Lead Developer, SignSpeak-SafeCheck", place: "Capstone · Philippine School for the Deaf", kind: "Project" },
   { year: "2025 – 2026", title: "Freelance C# Developer", place: "Pisonet Daily Tracker", kind: "Work" },
